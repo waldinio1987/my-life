@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Passt die Seite an die Breite des Handys an -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Name unter dem Symbol auf dem Startbildschirm -->
+  <meta name="apple-mobile-web-app-title" content="My Life">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>My Life</title>
+
+  <!-- ===== TEIL 1: CSS = das Aussehen ===== -->
+  <style>
+    /* Farben: hier ändern, dann ändert sich die ganze App.
+       Es gibt nur drei: Creme, Türkis und Anthrazit (wie bei Taste Munich). */
+    :root {
+      color-scheme: light dark;
+      --hintergrund: #f6f3ec;   /* Creme */
+      --karte: #ffffff;
+      --text: #1d2625;          /* Anthrazit */
+      --leise: #5d6766;
+      --akzent: #4fb8a9;        /* Türkis */
+      --kopf: #1d2625;
+      --auf-kopf: #ffffff;
+      --linie: #e3e2db;
+    }
+    /* Andere Farben, wenn das Gerät im Dunkelmodus ist */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --hintergrund: #121817;
+        --karte: #1c2524;
+        --text: #f1f0eb;
+        --leise: #a8b2b0;
+        --kopf: #1c2524;
+        --linie: #35403e;
+      }
+      .haupt { background: var(--akzent) !important; color: #121817 !important; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 1200px;
+      padding: calc(20px + env(safe-area-inset-top)) 16px 48px;
+      background: var(--hintergrund);
+      color: var(--text);
+      font: 17px/1.45 system-ui, sans-serif;
+    }
+    h1 { margin: 0 0 16px; font-size: 28px; line-height: 1.2; }
+    h2 { margin: 0; font-size: 19px; }
+    p  { margin: 0; }
+    .leise { color: var(--leise); font-size: 15px; }
+
+    input, select, button {
+      min-height: 48px;          /* groß genug für den Daumen */
+      padding: 10px 14px;
+      border: 1px solid var(--linie);
+      border-radius: 10px;
+      background: var(--karte);
+      color: var(--text);
+      font: inherit;
+    }
+    input, select { width: 100%; min-width: 0; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+    .haupt { width: 100%; background: var(--kopf); color: var(--auf-kopf); border: 0; font-weight: 600; }
+    .zurueck { margin-bottom: 16px; }
+
+    /* Die drei Zahlen oben im Dashboard */
+    .kopf { margin-bottom: 12px; padding: 20px; border-radius: 14px; background: var(--kopf); color: var(--auf-kopf); }
+    .zahlen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 8px; max-width: 640px; }
+    .zahlen strong { display: block; color: var(--akzent); font-size: 36px; line-height: 1.2; }
+    .kopf h1 { margin-bottom: 14px; }
+    .ansporn { margin-top: 14px; font-weight: 600; }
+    .zitat { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--akzent); }
+    .zitat blockquote { margin: 0; font-size: 20px; line-height: 1.35; }
+    .zitat figcaption { margin-top: 6px; color: var(--akzent); font-size: 15px; }
+
+    /* Kurze Nachricht am unteren Rand, z. B. ein Lob */
+    #meldung {
+      position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+      max-width: 420px; margin: 0 auto; padding: 14px 18px; border-radius: 10px;
+      background: var(--akzent); color: #121817; font-size: 16px; font-weight: 600; text-align: center;
+    }
+    #meldung:empty { visibility: hidden; }
+    .zahlen span { display: block; font-size: 15px; line-height: 1.3; }
+
+    /* Wochen-Diagramm und letzte Einträge: am Computer nebeneinander */
+    .ueberblick { display: grid; gap: 12px; margin-bottom: 12px; }
+    .ueberblick .abschnitt { min-width: 0; margin: 0; }
+    .diagramm { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 12px; }
+    .woche { text-align: center; font-size: 13px; color: var(--leise); }
+    .saeule { display: flex; flex-direction: column; justify-content: flex-end; height: 150px; margin-bottom: 6px; border-bottom: 1px solid var(--linie); }
+    .saeule i { display: block; width: 70%; max-width: 40px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--akzent); }
+    .letzte { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linie); }
+    .letzte span { min-width: 0; overflow-wrap: anywhere; }
+    .letzte span:last-child { flex: none; text-align: right; }
+    .rest { display: block; margin-bottom: 6px; color: var(--leise); font-size: 14px; }
+    /* Knöpfe zum schnellen Eintragen */
+    .schnell { margin-bottom: 12px; }
+    .schnell div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .schnell button { min-height: 44px; padding: 8px 16px; border-color: var(--akzent); border-radius: 22px; }
+    @media (hover: hover) { .schnell button:hover { background: var(--akzent); color: #121817; } }
+
+    /* Lebensrad und Check-in */
+    .rad { display: block; width: 100%; max-width: 410px; margin: 4px auto; }
+    .rad text { fill: var(--leise); font-size: 14px; }
+    .rad .netz { fill: none; stroke: var(--linie); }
+    .rad .vorher { fill: none; stroke: var(--leise); stroke-dasharray: 4 4; }
+    .rad .jetzt { fill: var(--akzent); fill-opacity: .3; stroke: var(--akzent); stroke-width: 2; }
+    .regler { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
+    .regler input { grid-column: 1 / -1; padding: 0; border: 0; background: none; accent-color: var(--akzent); }
+    #meldung button { min-height: 32px; margin-left: 12px; padding: 4px 12px; border: 1px solid #121817; background: none; color: #121817; }
+    .jahre { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .jahre th { color: var(--leise); font-weight: 400; }
+    .jahre th, .jahre td { padding: 7px 0 7px 8px; border-top: 1px solid var(--linie); text-align: right; }
+    .jahre th:first-child, .jahre td:first-child { padding-left: 0; text-align: left; }
+    .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+
+    /* Ab dieser Breite gilt die Ansicht für den Computer */
+    @media (min-width: 900px) {
+      body { padding: 32px 32px 48px; }
+      h1 { font-size: 34px; }
+      .kopf { display: grid; grid-template-columns: 3fr 2fr; gap: 48px; align-items: center; padding: 28px 32px; }
+      .zitat { margin: 0; padding: 4px 0 4px 28px; border-top: 0; border-left: 2px solid var(--akzent); }
+      .zitat blockquote { font-size: 24px; }
+      .ueberblick { grid-template-columns: repeat(3, 1fr); }
+      .zahlen { grid-template-columns: repeat(4, 1fr); }
+      main .karten { grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); }
+      .karte:hover { outline: 2px solid var(--akzent); }
+      .bereich { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+      .bereich .abschnitt { margin: 0; }
+      .sicherung { max-width: 420px; }
+    }
+
+    /* Die Karten: auf dem Handy untereinander, auf breiten Bildschirmen zu zweit */
+    .karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+    .karte {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--karte);
+      text-align: left;
+    }
+    .karte h2 { margin-bottom: 8px; }
+    .kennzahl { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 16px; }
+    .kennzahl span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .spur { display: block; flex: none; height: 6px; margin-bottom: 6px; border-radius: 3px; background: var(--linie); overflow: hidden; }
+    .spur span { display: block; height: 100%; background: var(--akzent); }
+
+    /* Die Abschnitte auf der Seite eines Bereichs */
+    .abschnitt { margin-bottom: 14px; padding: 16px; border-radius: 14px; background: var(--karte); }
+    .abschnitt form { display: grid; gap: 10px; margin-top: 12px; }
+    .abschnitt label.feld { display: grid; gap: 4px; color: var(--leise); font-size: 15px; }
+    .gross { margin: 4px 0; font-size: 28px; font-weight: 650; }
+    .zeile { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linie); }
+    .zeile > .info { flex: 1; min-width: 0; padding: 8px 0 12px; }
+    .info label { display: flex; align-items: center; gap: 12px; min-height: 40px; overflow-wrap: anywhere; }
+    .info .spur { margin: 6px 0; }
+    .stand { display: flex; align-items: center; gap: 10px; }
+    .stand input { width: 110px; }
+    .zeile > span:first-child { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+    .zeile input[type="checkbox"] { flex: none; width: 22px; min-height: 22px; height: 22px; accent-color: var(--akzent); }
+    .liste { margin-top: 12px; }
+    .fertig label:not(.stand) span { text-decoration: line-through; color: var(--leise); }
+    .loeschen { width: 48px; padding: 0; border: 0; background: none; color: var(--leise); font-size: 22px; }
+
+    .sicherung { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 28px 0 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TEIL 2: HTML = der Inhalt der Seite ===== -->
+  <!-- Hier zeichnet das JavaScript das Dashboard oder einen Bereich -->
+  <main id="seite"></main>
+  <p id="meldung" class="leise" role="status"></p>
+  <input type="file" id="datei" accept=".json,application/json" hidden>
+
+  <!-- ===== TEIL 3: JavaScript = das Verhalten ===== -->
+  <script>
+    // ---------- Deine Lebensbereiche: hier anpassen ----------
+    // Jeder Bereich hat Unterziele. Es gibt diese Arten:
+    //   "zaehler"   = zählen, wie oft (z. B. Wanderungen); "typen" = Auswahl beim Eintragen
+    //   "messwert"  = eine Zahl verfolgen (z. B. Gewicht)
+    //                 jaehrlich: true = ein Wert pro Jahr, monatlich: true = erinnert nach einem Monat
+    //   "summe"     = Beträge zusammenzählen (z. B. Dividenden); plan: true = Vergleich mit gleichmäßigem Tempo
+    //   "immobilie" = Mieteinnahmen und Kosten pro Jahr
+    //   "gesamt"    = rechnet andere Unterziele zusammen, zum Beispiel Cash und Depot
+    // schnell: "Name" = Knopf zum schnellen Eintragen auf dem Dashboard
+    //   "liste"     = eigene Ziele zum Abhaken
+    // Die id ist der interne Name im Speicher. Ändere sie später nicht mehr,
+    // sonst findet die App deine alten Einträge nicht. Den Namen darfst du ändern.
+    const BEREICHE = [
+      { id: "geld", name: "Geldanlage", unterziele: [
+        { id: "cash", name: "Cashbestand", art: "messwert", einheit: "€", jaehrlich: true },
+        { id: "depot", name: "Depotwert", art: "messwert", einheit: "€", jaehrlich: true },
+        { id: "vermoegen", name: "Cash und Depot zusammen", art: "gesamt", aus: ["cash", "depot"], einheit: "€" },
+        { id: "dividenden", name: "Dividenden", art: "summe", einheit: "€" },
+        { id: "investitionen", name: "Investitionen", art: "summe", einheit: "€", plan: true },
+      ]},
+      { id: "immobilien", name: "Immobilien", unterziele: [
+        { id: "algarrobo-geld", name: "Wohnung Algarrobo", art: "immobilie", einheit: "€" },
+        { id: "cali-geld", name: "Wohnung Cali", art: "immobilie", einheit: "€" },
+      ]},
+      { id: "gesundheit", name: "Gesundheit", unterziele: [
+        { id: "gewicht", name: "Gewicht", art: "messwert", einheit: "kg", monatlich: true },
+        { id: "sport", name: "Sport", art: "zaehler", typen: ["Kraft", "Cardio"], schnell: true },
+        { id: "wandern", name: "Wanderungen", art: "zaehler", schnell: "Wanderung" },
+      ]},
+      { id: "bildung", name: "Bildung", unterziele: [
+        { id: "buecher", name: "Gelesene Bücher", art: "zaehler", schnell: "Buch" },
+        { id: "podcasts", name: "Podcasts", art: "zaehler" },
+      ]},
+      { id: "sprachen", name: "Sprachen", unterziele: [
+        { id: "lerneinheiten", name: "Lerneinheiten", art: "zaehler", schnell: "Lerneinheit" },
+      ]},
+      { id: "beziehung", name: "Beziehung", unterziele: [
+        { id: "freunde", name: "Freunde treffen", art: "zaehler", schnell: "Freunde" },
+        { id: "essen", name: "Schöne Aktivitäten", art: "zaehler", schnell: "Aktivität" },
+      ]},
+      { id: "beruf", name: "Beruf", unterziele: [
+        { id: "nebengewerbe", name: "Einnahmen Nebengewerbe", art: "summe", einheit: "€", plan: true },
+        { id: "beruf-ziele", name: "Meilensteine", art: "liste" },
+      ]},
+      { id: "herzensziele", name: "Herzensziele", unterziele: [
+        { id: "frueher-ziele", name: "Was ich erleben will", art: "liste" },
+      ]},
+    ];
+
+    // Das bewertest du im monatlichen Check-in von 1 bis 10 (ergibt das Lebensrad)
+    const LEBENSRAD = [
+      { id: "zufriedenheit", name: "Zufriedenheit" }, { id: "gesundheit", name: "Gesundheit" },
+      { id: "beziehung", name: "Beziehung" }, { id: "freunde", name: "Freunde" },
+      { id: "beruf", name: "Beruf" }, { id: "finanzen", name: "Finanzen" },
+      { id: "wachstum", name: "Wachstum" }, { id: "leichtigkeit", name: "Leichtigkeit" },
+    ];
+
+    // ---------- Zitate: Bei jedem Öffnen kommt das nächste. Hier ergänzen ----------
+    const SPRUECHE = [
+      ["In der Ruhe liegt die Kraft.", "Sprichwort"],
+      ["Eine Reise von tausend Meilen beginnt unter deinem Fuß.", "Laozi"],
+      ["Nicht weil es schwer ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwer.", "Seneca"],
+      ["Sage dir zuerst, was du sein willst, und dann tu, was du tun musst.", "Epiktet"],
+      ["Es ist nicht genug zu wollen, man muss auch tun.", "Goethe"],
+      ["Siebenmal hinfallen, achtmal aufstehen.", "Japanisches Sprichwort"],
+      ["Hat man sein Warum des Lebens, so verträgt man sich fast mit jedem Wie.", "Nietzsche"],
+      ["Die Seele nimmt die Farbe deiner Gedanken an.", "Marc Aurel"],
+      ["Wer begonnen hat, der hat schon halb vollendet.", "Horaz"],
+      ["Habe Mut, dich deines eigenen Verstandes zu bedienen!", "Immanuel Kant"],
+      ["Wer andere besiegt, ist stark. Wer sich selbst besiegt, ist mächtig.", "Laozi"],
+      ["Wir haben nicht zu wenig Zeit, wir lassen zu viel davon ungenutzt.", "Seneca"],
+      ["Es ist der Geist, der sich den Körper baut.", "Friedrich Schiller"],
+      ["Was den Weg versperrt, wird selbst zum Weg.", "Marc Aurel"],
+      ["Den Mutigen hilft das Glück.", "Vergil"],
+      ["Nicht die Dinge beunruhigen uns, sondern unsere Urteile über die Dinge.", "Epiktet"],
+      ["Übung macht den Meister.", "Sprichwort"],
+      ["Wer immer strebend sich bemüht, den können wir erlösen.", "Goethe, Faust"],
+    ];
+    let spruchNummer = 0;
+    function naechsterSpruch() {
+      try {
+        const alt = Number(localStorage.getItem("lebensziele-spruch") ?? -1);
+        spruchNummer = (alt + 1) % SPRUECHE.length || 0;
+        localStorage.setItem("lebensziele-spruch", spruchNummer);
+      } catch (fehler) {   // ohne Speicher einfach ein zufälliges Zitat
+        spruchNummer = Math.floor(Math.random() * SPRUECHE.length);
+      }
+    }
+
+    // Kurzes Lob nach einem Eintrag oder einem erreichten Ziel
+    const LOB_EINTRAG = ["Stark, wieder ein Schritt nach vorn.", "Eingetragen. Du bleibst dran!", "Gut gemacht. Genau so wächst Erfolg."];
+    const LOB_ZIEL = ["Geschafft! Sei stolz auf dich.", "Ziel erreicht. Großartig!", "Erledigt! Genieß den Moment."];
+
+    // ---------- Speicher ----------
+    const SPEICHERNAME = "lebensziele";
+    const finde = (id) => document.getElementById(id);
+
+    // Alle Daten der App:
+    // eintraege: { wandern: [{ datum: "2027-01-03", text: "Herzogstand" }], ... }
+    // zielwerte: { wandern: 24, ... }
+    // fristen:   { wandern: "2027-12-31", ... }
+    let daten = { version: 2, eintraege: {}, zielwerte: {}, fristen: {} };
+
+    // Prüft geladene Daten und wandelt die erste App-Version in die neue um.
+    // Gibt null zurück, wenn die Daten nicht zur App gehören.
+    function pruefen(roh) {
+      const neu = { version: 2, eintraege: {}, zielwerte: {}, fristen: {} };
+
+      if (Array.isArray(roh)) {   // erste Version: eine einfache Liste
+        for (const z of roh) {
+          if (!z || typeof z.text !== "string") return null;
+          (neu.eintraege["frueher-ziele"] ||= []).push({ text: z.text, fertig: Boolean(z.fertig) });
+        }
+        return neu;
+      }
+
+      if (!roh || roh.version !== 2 || !roh.eintraege || !roh.zielwerte) return null;
+      for (const [id, liste] of Object.entries(roh.eintraege)) {
+        if (!Array.isArray(liste) || !liste.every((e) => e && typeof e === "object")) return null;
+        // Einträge aus älteren Versionen an ihren neuen Platz bringen
+        const umzug = { englisch: "lerneinheiten", franzoesisch: "lerneinheiten", spanisch: "lerneinheiten", zeit: "essen",
+          algarrobo: "frueher-ziele", cali: "frueher-ziele", "geld-ziele": "frueher-ziele", "beziehung-ziele": "frueher-ziele" };
+        (neu.eintraege[umzug[id] || id] ||= []).push(...liste);
+      }
+      if (neu.eintraege.checkin) {   // nur vollständige Check-ins übernehmen
+        neu.eintraege.checkin = neu.eintraege.checkin.filter((e) => e.datum && e.werte && LEBENSRAD.every((b) => e.werte[b.id] >= 1 && e.werte[b.id] <= 10));
+      }
+      for (const liste of Object.values(neu.eintraege)) {
+        if (liste.every((e) => e.datum)) liste.sort((a, b) => a.datum.localeCompare(b.datum));
+      }
+      for (const [id, wert] of Object.entries(roh.zielwerte)) {
+        if (Number.isFinite(wert)) neu.zielwerte[id] = wert;
+      }
+      for (const [id, datum] of Object.entries(roh.fristen || {})) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(datum)) neu.fristen[id] = datum;
+      }
+      return neu;
+    }
+
+    // Zeigt unten kurz eine Nachricht
+    let uhr;
+    function melden(text, rueckgaengig) {
+      finde("meldung").textContent = text;
+      if (rueckgaengig) {
+        const knopf = bauen("button", "", "Rückgängig");
+        knopf.onclick = () => { finde("meldung").textContent = ""; rueckgaengig(); };
+        finde("meldung").append(knopf);
+      }
+      clearTimeout(uhr);
+      uhr = setTimeout(() => { finde("meldung").textContent = ""; }, 4000);
+    }
+    const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
+
+    function speichern() {
+      try {
+        localStorage.setItem(SPEICHERNAME, JSON.stringify(daten));
+      } catch (fehler) {
+        finde("meldung").textContent = "Speichern ist hier nicht möglich. Öffne die App im normalen Browser.";
+      }
+      zeichnen();
+    }
+
+    // ---------- Kleine Helfer ----------
+    // Baut ein Element, z. B. bauen("p", "leise", "Hallo")
+    function bauen(art, klasse = "", text = "") {
+      const element = document.createElement(art);
+      if (klasse) element.className = klasse;
+      element.textContent = text;
+      return element;
+    }
+
+    const eintraegeVon = (id) => daten.eintraege[id] || [];
+
+    // Datum als Text, z. B. "2027-01-03" (so lässt es sich gut sortieren)
+    function alsDatum(tag) {
+      const zwei = (zahl) => String(zahl).padStart(2, "0");
+      return tag.getFullYear() + "-" + zwei(tag.getMonth() + 1) + "-" + zwei(tag.getDate());
+    }
+    const heute = () => alsDatum(new Date());
+    const schoen = (datum) => String(datum).split("-").reverse().join(".");   // 03.01.2027
+
+    // Montag der laufenden Woche; montag(1) = letzte Woche, montag(-1) = nächste
+    function montag(wochenZurueck = 0) {
+      const tag = new Date();
+      tag.setDate(tag.getDate() - (tag.getDay() + 6) % 7 - 7 * wochenZurueck);
+      return alsDatum(tag);
+    }
+
+    // Tage von heute bis zu einem Datum (negativ = liegt zurück)
+    const tageZwischen = (von, bis) => Math.round((new Date(bis + "T12:00") - new Date(von + "T12:00")) / 86400000);
+    function tageText(datum) {
+      const tage = tageZwischen(heute(), datum);
+      if (tage < 0) return "Frist abgelaufen";
+      return tage === 0 ? "heute" : tage === 1 ? "noch 1 Tag" : "noch " + tage + " Tage";
+    }
+
+    // Vorschlag für die Frist: Jahresende, im Dezember schon das nächste Jahr
+    function jahresende() {
+      const tag = new Date();
+      return tag.getFullYear() + (tag.getMonth() === 11 ? 1 : 0) + "-12-31";
+    }
+    const fristVon = (id) => daten.fristen[id] || jahresende();
+
+    // Vergleicht deinen Stand mit einem gleichmäßigen Tempo bis zur Frist
+    function planText(erreicht, ziel, von, bis, einheit) {
+      if (heute() < von || heute() > bis) return "";
+      const anteil = Math.min(1, tageZwischen(von, heute()) / Math.max(1, tageZwischen(von, bis)));
+      const fehlt = Math.floor(ziel * anteil) - erreicht;
+      return fehlt > 0 ? " · " + alsText(fehlt, einheit) + " mehr, dann bist du im Plan" : " · im Plan";
+    }
+
+    function alsText(zahl, einheit) {
+      const cent = einheit === "€" && !Number.isInteger(zahl);   // Euro ganz oder mit zwei Stellen
+      const text = zahl.toLocaleString("de-DE", { minimumFractionDigits: cent ? 2 : 0, maximumFractionDigits: einheit === "€" ? 2 : 1 });
+      return text + (einheit ? "\u00a0" + einheit : "");   // \u00a0 = Leerzeichen ohne Zeilenumbruch
+    }
+    const mitVorzeichen = (zahl, einheit) => (zahl > 0 ? "+" : "") + alsText(zahl, einheit);
+    const summeVon = (liste) => Math.round(liste.reduce((summe, e) => summe + e.wert, 0) * 100) / 100;
+    const jahrVon = (eintrag) => eintrag.datum.slice(0, 4);
+
+    // Einen Monat nach einem Datum, z. B. 31.01. -> 28.02.
+    function monatSpaeter(datum) {
+      const [jahr, monat, tag] = datum.split("-").map(Number);
+      const letzter = new Date(jahr, monat + 1, 0).getDate();
+      return alsDatum(new Date(jahr, monat, Math.min(tag, letzter)));
+    }
+
+    // Versteht deutsche Zahlen: "72,5" und "10.000"
+    function alsZahl(text) {
+      let t = text.replace(/\s/g, "");
+      if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+      else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+      return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+    }
+
+    // ---------- Rechnen: Wie steht ein Unterziel? ----------
+    // text   = kurzer Stand, z. B. "3 von 24"
+    // anteil = Fortschritt von 0 bis 1 (null = kein Balken)
+    // rest   = wie weit es noch ist, z. B. "Noch 21 · noch 120 Tage"
+    // offen  = Ziel gesetzt, aber noch nicht erreicht
+    function stand(unterziel) {
+      const liste = eintraegeVon(unterziel.id);
+      const ziel = daten.zielwerte[unterziel.id];
+      const bis = fristVon(unterziel.id);
+
+      if (unterziel.art === "liste") {
+        if (!liste.length) return { text: "leg los", anteil: null };
+        const fertig = liste.filter((e) => e.fertig).length;
+        return { text: fertig + " von " + liste.length + " geschafft", anteil: fertig / liste.length };
+      }
+
+      if (unterziel.art === "gesamt") {
+        const teile = unterziel.aus.map(eintraegeVon);
+        // nur Jahre, in denen alle Teile eingetragen sind
+        const jahre = teile[0].map(jahrVon).filter((jahr) => teile.every((teil) => teil.some((e) => jahrVon(e) === jahr))).sort();
+        if (!jahre.length) return { text: "–", anteil: null };
+        const summe = (jahr) => summeVon(teile.flat().filter((e) => jahrVon(e) === jahr));
+        const [davor, jetzt] = jahre.length > 1 ? jahre.slice(-2) : [null, jahre[0]];
+        return { text: alsText(summe(jetzt), unterziel.einheit), anteil: null, rest: "Stand Anfang " + jetzt
+          + (davor ? " · " + mitVorzeichen(Math.round((summe(jetzt) - summe(davor)) * 100) / 100, unterziel.einheit) + " seit " + davor : "") };
+      }
+
+      if (unterziel.art === "immobilie") {
+        const jahr = heute().slice(0, 4);
+        const { ein, aus } = mieteUndKosten(liste.filter((e) => jahrVon(e) === jahr));
+        if (!liste.length) return { text: "leg los", anteil: null };
+        return {
+          text: mitVorzeichen(Math.round((ein - aus) * 100) / 100, "€") + " in " + jahr, anteil: null,
+          rest: "Miete " + alsText(ein, "€") + " · Kosten " + alsText(aus, "€"),
+        };
+      }
+
+      if (unterziel.art === "zaehler" || unterziel.art === "summe") {
+        const einheit = unterziel.einheit;
+        const menge = (auswahl) => unterziel.art === "summe" ? summeVon(auswahl) : auswahl.length;
+        const typen = (auswahl) => (unterziel.typen || [])
+          .map((typ) => typ + " " + auswahl.filter((e) => e.typ === typ).length).join(" · ");
+        if (!ziel) {
+          const jahr = liste.filter((e) => jahrVon(e) === heute().slice(0, 4));
+          return { text: liste.length ? alsText(menge(jahr), einheit) + " dieses Jahr" : "leg los", anteil: null, rest: jahr.length ? typen(jahr) : "" };
+        }
+        const start = bis.slice(0, 4) + "-01-01";   // gezählt wird ab 1. Januar im Jahr der Frist
+        const gezaehlt = liste.filter((e) => e.datum >= start && e.datum <= bis);
+        const bisher = menge(gezaehlt);
+        const offen = bisher < ziel;
+        const plan = unterziel.art === "zaehler" || unterziel.plan ? planText(bisher, ziel, start, bis, einheit) : "";
+        const lage = !offen ? "Ziel erreicht!"
+          : heute() < start ? "Startet am " + schoen(start)
+          : "Noch " + alsText(ziel - bisher, einheit) + " · " + tageText(bis) + plan;
+        return {
+          text: alsText(bisher, einheit) + " von " + alsText(ziel, einheit), anteil: bisher / ziel, offen, bis,
+          fehlt: "noch " + alsText(ziel - bisher, einheit),
+          rest: [lage, gezaehlt.length ? typen(gezaehlt) : ""].filter(Boolean).join(" · "),
+        };
+      }
+
+      // messwert: vom ersten Eintrag (Start) bis zum Zielwert
+      if (!liste.length) return { text: ziel ? "Ziel " + alsText(ziel, unterziel.einheit) : "leg los", anteil: null,
+        rest: ziel ? "Trag deinen ersten Wert ein." : "" };
+      const start = liste[0].wert;
+      const aktuell = liste[liste.length - 1].wert;
+      const text = alsText(aktuell, unterziel.einheit);
+      let zusatz = "";
+      if (unterziel.jaehrlich) {
+        zusatz = "Stand Anfang " + jahrVon(liste[liste.length - 1]);
+        if (liste.length > 1) {
+          const davor = liste[liste.length - 2];
+          zusatz += " · " + mitVorzeichen(Math.round((aktuell - davor.wert) * 100) / 100, unterziel.einheit) + " seit " + jahrVon(davor);
+        }
+      }
+      if (unterziel.monatlich) {
+        const naechster = monatSpaeter(liste[liste.length - 1].datum);
+        zusatz = naechster <= heute() ? "Zeit für deinen Monatswert" : "Nächster Wert am " + schoen(naechster);
+      }
+      if (!ziel) return { text, anteil: null, rest: zusatz };
+      const offen = start > ziel ? aktuell > ziel : aktuell < ziel;
+      const fehlt = "noch " + alsText(Math.abs(ziel - aktuell), unterziel.einheit);
+      return {
+        text, offen, bis, fehlt,
+        anteil: offen ? (aktuell - start) / (ziel - start || 1) : 1,
+        rest: offen ? fehlt.replace("noch", "Noch") + " bis " + alsText(ziel, unterziel.einheit) + " · " + tageText(bis) + (zusatz ? " · " + zusatz : "") : "Ziel erreicht!",
+      };
+    }
+
+    function mieteUndKosten(liste) {
+      return { ein: summeVon(liste.filter((e) => e.typ === "Mieteinnahme")), aus: summeVon(liste.filter((e) => e.typ === "Kosten")) };
+    }
+
+    // Übersicht Jahr für Jahr
+    function jahresTabelle(unterziel) {
+      const liste = eintraegeVon(unterziel.id);
+      const immobilie = unterziel.art === "immobilie";
+      const spalten = immobilie ? ["Jahr", "Miete", "Kosten", "Ergebnis"]
+        : unterziel.typen ? ["Jahr", ...unterziel.typen, "Gesamt"] : ["Jahr", unterziel.art === "summe" ? "Summe" : "Anzahl"];
+      const tabelle = bauen("table", "jahre");
+      const zeile = (art, werte) => {
+        const tr = bauen("tr");
+        for (const wert of werte) tr.append(bauen(art, "", wert));
+        tabelle.append(tr);
+      };
+      zeile("th", spalten);
+      for (const jahr of [...new Set(liste.map(jahrVon))].sort().reverse()) {
+        const imJahr = liste.filter((e) => jahrVon(e) === jahr);
+        if (immobilie) {
+          const { ein, aus } = mieteUndKosten(imJahr);
+          zeile("td", [jahr, alsText(ein, "€"), alsText(aus, "€"), mitVorzeichen(Math.round((ein - aus) * 100) / 100, "€")]);
+        } else if (unterziel.art === "summe") zeile("td", [jahr, alsText(summeVon(imJahr), unterziel.einheit)]);
+        else zeile("td", [jahr, ...(unterziel.typen || []).map((typ) => imJahr.filter((e) => e.typ === typ).length), imJahr.length]);
+      }
+      return tabelle;
+    }
+
+    // Dasselbe für ein einzelnes Ziel aus einer Liste
+    function zielStand(e) {
+      const frist = e.bis ? tageText(e.bis) : "";
+      if (e.fertig) return { rest: "Geschafft!", anteil: e.ziel ? 1 : null };
+      if (!e.ziel) return { rest: e.bis ? "Bis " + schoen(e.bis) + " · " + frist : "", anteil: null, fehlt: "" };
+      const fehlt = "noch " + alsText(e.ziel - e.stand, e.einheit);
+      return {
+        anteil: e.stand / e.ziel, fehlt,
+        rest: fehlt.replace("noch", "Noch") + (frist ? " · " + frist : "") + (e.seit && e.bis ? planText(e.stand, e.ziel, e.seit, e.bis) : ""),
+      };
+    }
+
+    function balken(anteil) {
+      const spur = bauen("span", "spur");
+      const fuellung = bauen("span");
+      fuellung.style.width = Math.min(100, Math.max(0, anteil * 100)) + "%";
+      spur.append(fuellung);
+      return spur;
+    }
+
+    // ---------- Seite 1: das Dashboard ----------
+    function dashboard() {
+      const seite = finde("seite");
+      const kopf = bauen("header", "kopf");
+      const stunde = new Date().getHours();
+      const gruss = stunde < 5 ? "Schön, dass du da bist" : stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Schön, dass du da bist" : "Guten Abend";
+      const [spruch, autor] = SPRUECHE[spruchNummer];
+      const zitat = bauen("figure", "zitat");
+      zitat.append(bauen("blockquote", "", "„" + spruch + "“"), bauen("figcaption", "", autor));
+      const links = bauen("div");
+      links.append(bauen("p", "", gruss + "!"), bauen("h1", "", "My Life"));
+      kopf.append(links, zitat);
+
+      const bereiche = BEREICHE;
+      const alle = bereiche.flatMap((bereich) => bereich.unterziele);
+      const aufgaben = alle.filter((u) => u.art === "liste").flatMap((u) => eintraegeVon(u.id));
+      const staende = alle.filter((u) => u.art !== "liste").map(stand);   // Zähler und Messwerte
+      const aktivitaeten = alle.filter((u) => u.art === "zaehler").flatMap((u) => eintraegeVon(u.id));
+
+      const zahlen = bauen("div", "zahlen");
+      for (const [zahl, name] of [
+        [aktivitaeten.filter((e) => e.datum >= montag() && e.datum <= heute()).length, "Aktivitäten diese Woche"],
+        [wochenInFolge(aktivitaeten), "Wochen in Folge aktiv"],
+        [aufgaben.filter((e) => e.fertig).length + staende.filter((s) => s.offen === false).length, "Ziele geschafft"],
+        [aufgaben.filter((e) => !e.fertig).length + staende.filter((s) => s.offen).length, "Ziele vor dir"],
+      ]) {
+        const feld = bauen("div");
+        feld.append(bauen("strong", "", zahl), bauen("span", "", name));
+        zahlen.append(feld);
+      }
+      links.append(zahlen, bauen("p", "ansporn", ansporn(aktivitaeten)));
+      const ueberblick = bauen("div", "ueberblick");
+      ueberblick.append(wochenDiagramm(aktivitaeten), lebensrad(), etappen(alle));
+      seite.append(kopf, schnellEintragen(alle), ueberblick);
+
+      const karten = bauen("div", "karten");
+      for (const bereich of bereiche) {
+        const karte = bauen("button", "karte");
+        karte.onclick = () => { location.hash = bereich.id; };   // öffnet den Bereich
+        karte.append(bauen("h2", "", bereich.name));
+        for (const unterziel of bereich.unterziele) {
+          const { text, anteil, rest } = stand(unterziel);
+          const zeile = bauen("span", "kennzahl");
+          zeile.append(bauen("span", "", unterziel.name), bauen("span", "leise", text));
+          karte.append(zeile);
+          if (anteil !== null) karte.append(balken(anteil));
+          if (rest) karte.append(bauen("span", "rest", rest));
+        }
+        karten.append(karte);
+      }
+      seite.append(karten);
+
+      const sicherung = bauen("div", "sicherung");
+      const sichern = bauen("button", "", "Ziele sichern");
+      const laden = bauen("button", "", "Sicherung laden");
+      sichern.onclick = herunterladen;
+      laden.onclick = () => finde("datei").click();
+      sicherung.append(sichern, laden);
+      seite.append(sicherung);
+      seite.append(bauen("p", "leise", "Deine Einträge liegen nur in diesem Browser. Mit einer Sicherung überträgst du sie auf ein anderes Gerät."));
+    }
+
+    // Zählt, wie viele Wochen hintereinander du etwas gemacht hast.
+    // Die laufende Woche zählt mit, unterbricht die Serie aber nicht, solange sie leer ist.
+    function wochenInFolge(aktivitaeten) {
+      const aktiv = (n) => aktivitaeten.some((e) => e.datum >= montag(n) && e.datum < montag(n - 1));
+      let n = aktiv(0) ? 0 : 1;
+      let serie = 0;
+      while (aktiv(n)) { serie++; n++; }
+      return serie;
+    }
+
+    // Ein Tipp genügt: trägt die Aktivität für heute ein
+    function schnellEintragen(unterziele) {
+      const kasten = bauen("section", "abschnitt schnell");
+      kasten.append(bauen("h2", "", "Was hast du heute geschafft?"));
+      const reihe = bauen("div");
+      for (const u of unterziele.filter((u) => u.schnell)) {
+        for (const typ of u.typen || [""]) {
+          const knopf = bauen("button", "", "+ " + (typ || u.schnell));
+          knopf.onclick = () => {
+            const neu = { datum: heute(), text: "" };
+            if (typ) neu.typ = typ;
+            const liste = (daten.eintraege[u.id] ||= []);
+            liste.push(neu);
+            liste.sort((a, b) => a.datum.localeCompare(b.datum));
+            melden((typ || u.schnell) + " eingetragen. Stark!", () => {
+              daten.eintraege[u.id] = eintraegeVon(u.id).filter((e) => e !== neu);
+              speichern();
+            });
+            speichern();
+          };
+          reihe.append(knopf);
+        }
+      }
+      kasten.append(reihe);
+      return kasten;
+    }
+
+    // ---------- Lebensrad und monatlicher Check-in ----------
+    function lebensrad() {
+      const kasten = bauen("section", "abschnitt");
+      kasten.append(bauen("h2", "", "Mein Lebensrad"));
+      const checkins = eintraegeVon("checkin");
+      const letzter = checkins[checkins.length - 1];
+      const knopf = bauen("button", letzter ? "" : "haupt", letzter ? "Check-in öffnen" : "Ersten Check-in machen");
+      knopf.style.marginTop = "12px";
+      knopf.onclick = () => { location.hash = "checkin"; };
+      if (!letzter) {
+        kasten.append(bauen("p", "leise", "Bewerte einmal im Monat acht Lebensbereiche von 1 bis 10. So siehst du, was gut läuft und was mehr Raum braucht."), knopf);
+        return kasten;
+      }
+      kasten.append(radZeichnen(letzter, checkins[checkins.length - 2]));
+      const sortiert = [...LEBENSRAD].sort((a, b) => letzter.werte[b.id] - letzter.werte[a.id]);
+      const naechster = monatSpaeter(letzter.datum);
+      kasten.append(bauen("p", "", "Läuft gut: " + sortiert[0].name));
+      if (letzter.werte[sortiert[0].id] > letzter.werte[sortiert[7].id]) kasten.append(bauen("p", "", "Mehr Raum für: " + sortiert[7].name));
+      if (letzter.text) kasten.append(bauen("p", "leise", "Stolz auf: " + letzter.text));
+      kasten.append(bauen("p", "leise", naechster <= heute() ? "Zeit für deinen Check-in" : "Nächster Check-in am " + schoen(naechster)), knopf);
+      return kasten;
+    }
+
+    // Zeichnet das Rad als SVG: durchgezogen = jetzt, gestrichelt = letztes Mal
+    function radZeichnen(jetzt, vorher) {
+      const svg = (art, werte, text = "") => {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", art);
+        for (const [name, wert] of Object.entries(werte)) element.setAttribute(name, wert);
+        element.textContent = text;
+        return element;
+      };
+      const punkt = (nummer, wert) => {
+        const winkel = nummer / LEBENSRAD.length * 2 * Math.PI - Math.PI / 2;
+        return [170 + Math.cos(winkel) * wert * 9.5, 130 + Math.sin(winkel) * wert * 9.5];
+      };
+      const form = (wertVon) => LEBENSRAD.map((b, i) => punkt(i, wertVon(b)).map((z) => z.toFixed(1)).join(",")).join(" ");
+      const rad = svg("svg", { viewBox: "-35 0 410 260", class: "rad", role: "img",
+        "aria-label": LEBENSRAD.map((b) => b.name + " " + jetzt.werte[b.id]).join(", ") });
+      for (const ring of [2.5, 5, 7.5, 10]) rad.append(svg("polygon", { class: "netz", points: form(() => ring) }));
+      if (vorher) rad.append(svg("polygon", { class: "vorher", points: form((b) => vorher.werte[b.id]) }));
+      rad.append(svg("polygon", { class: "jetzt", points: form((b) => jetzt.werte[b.id]) }));
+      LEBENSRAD.forEach((b, i) => {
+        const [x, y] = punkt(i, 11.3);
+        rad.append(svg("text", { x, y: y + 4, "text-anchor": Math.abs(x - 170) < 5 ? "middle" : x > 170 ? "start" : "end" }, b.name + " " + jetzt.werte[b.id]));
+      });
+      return rad;
+    }
+
+    function checkinSeite() {
+      const zurueck = bauen("button", "zurueck", "‹ Dashboard");
+      zurueck.onclick = () => { location.hash = ""; };
+      const checkins = eintraegeVon("checkin");
+      const letzter = checkins[checkins.length - 1];
+      const kasten = bauen("section", "abschnitt");
+      kasten.append(bauen("p", "leise", "Wie zufrieden bist du gerade? 1 = gar nicht, 10 = voll und ganz. Pro Monat zählt ein Check-in, ein neuer ersetzt den alten."));
+      const form = bauen("form");
+      const regler = {};
+      for (const b of LEBENSRAD) {
+        const reihe = bauen("label", "regler");
+        const eingabe = bauen("input");
+        Object.assign(eingabe, { type: "range", min: 1, max: 10, step: 1 });
+        eingabe.value = letzter ? letzter.werte[b.id] : 5;
+        const zahl = bauen("strong", "", eingabe.value);
+        eingabe.oninput = () => { zahl.textContent = eingabe.value; };
+        reihe.append(bauen("span", "", b.name), zahl, eingabe);
+        form.append(reihe);
+        regler[b.id] = eingabe;
+      }
+      const stolz = feld("Worauf bist du diesen Monat stolz? (freiwillig)");
+      form.append(stolz.beschriftung, bauen("button", "haupt", "Check-in speichern"));
+      form.onsubmit = (ereignis) => {
+        ereignis.preventDefault();
+        const werte = {};
+        for (const b of LEBENSRAD) werte[b.id] = Number(regler[b.id].value);
+        daten.eintraege.checkin = [...checkins.filter((e) => e.datum.slice(0, 7) !== heute().slice(0, 7)), { datum: heute(), werte, text: stolz.eingabe.value.trim() }];
+        location.hash = "";
+        speichern();
+        setTimeout(() => melden("Check-in gespeichert. Schön, dass du dir Zeit für dich nimmst."), 50);
+      };
+      kasten.append(form);
+      finde("seite").append(zurueck, bauen("h1", "", "Mein Check-in"), kasten);
+
+      if (checkins.length) {   // frühere Check-ins
+        const frueher = bauen("section", "abschnitt");
+        frueher.append(bauen("h2", "", "Bisherige Check-ins"));
+        const liste = bauen("div", "liste");
+        for (const e of [...checkins].reverse()) {
+          const schnitt = Object.values(e.werte).reduce((a, b) => a + b, 0) / LEBENSRAD.length;
+          const zeile = bauen("div", "letzte");
+          zeile.append(bauen("span", "", schoen(e.datum) + (e.text ? ": " + e.text : "")), bauen("span", "leise", "Ø " + alsText(schnitt)));
+          liste.append(zeile);
+        }
+        frueher.append(liste);
+        finde("seite").append(frueher);
+      }
+    }
+
+    // Ein Satz, der zu deiner Woche passt
+    function ansporn(aktivitaeten) {
+      const diese = aktivitaeten.filter((e) => e.datum >= montag() && e.datum <= heute()).length;
+      const letzte = aktivitaeten.filter((e) => e.datum >= montag(1) && e.datum < montag()).length;
+      if (!aktivitaeten.length) return "Heute ist ein guter Tag für den ersten Schritt.";
+      if (!diese) return "Neue Woche, neue Chance. Womit fängst du an?";
+      if (diese > letzte) return "Stark! Du bist aktiver als letzte Woche.";
+      if (diese === letzte) return "Du hältst dein Tempo von letzter Woche. Weiter so!";
+      return "Jeder Schritt zählt. Du bist dran, bleib dran!";
+    }
+
+    // Säulen: Aktivitäten pro Woche in den letzten 8 Wochen
+    function wochenDiagramm(aktivitaeten) {
+      const kasten = bauen("section", "abschnitt");
+      kasten.append(bauen("h2", "", "Aktivitäten pro Woche"));
+      const wochen = [7, 6, 5, 4, 3, 2, 1, 0].map((zurueck) => ({
+        start: montag(zurueck),
+        anzahl: aktivitaeten.filter((e) => e.datum >= montag(zurueck) && e.datum < montag(zurueck - 1)).length,
+      }));
+      const hoechste = Math.max(...wochen.map((w) => w.anzahl));
+      if (!hoechste) {
+        kasten.append(bauen("p", "leise", "Hier wächst dein Diagramm, sobald du Sport, Wanderungen oder Lerneinheiten einträgst."));
+        return kasten;
+      }
+      const diagramm = bauen("div", "diagramm");
+      for (const { start, anzahl } of wochen) {
+        const woche = bauen("div", "woche");
+        const saeule = bauen("div", "saeule", anzahl || "");
+        const fuellung = bauen("i");
+        fuellung.style.height = anzahl / hoechste * 120 + "px";
+        saeule.append(fuellung);
+        woche.append(saeule, bauen("span", "", schoen(start).slice(0, 6)));   // z. B. 28.12.
+        diagramm.append(woche);
+      }
+      kasten.append(diagramm, bauen("p", "leise", "Datum = Montag der Woche"));
+      return kasten;
+    }
+
+    // Die fünf offenen Ziele mit der nächsten Frist
+    function etappen(unterziele) {
+      const kasten = bauen("section", "abschnitt");
+      kasten.append(bauen("h2", "", "Deine nächsten Etappen"));
+      const offene = unterziele.flatMap((u) => {
+        if (u.art === "liste") {
+          return eintraegeVon(u.id).filter((e) => !e.fertig && e.bis)
+            .map((e) => ({ name: e.text, bis: e.bis, fehlt: zielStand(e).fehlt }));
+        }
+        const s = stand(u);
+        return s.offen ? [{ name: u.name, bis: s.bis, fehlt: s.fehlt }] : [];
+      }).sort((a, b) => a.bis.localeCompare(b.bis)).slice(0, 5);
+      if (!offene.length) {
+        kasten.append(bauen("p", "leise", "Setz dir in einem Bereich ein Ziel mit Datum. Hier siehst du dann, wie weit es noch ist."));
+        return kasten;
+      }
+      const liste = bauen("div", "liste");
+      for (const z of offene) {
+        const zeile = bauen("div", "letzte");
+        zeile.append(bauen("span", "", z.name + (z.fehlt ? ": " + z.fehlt : "")), bauen("span", "leise", tageText(z.bis)));
+        liste.append(zeile);
+      }
+      kasten.append(liste);
+      return kasten;
+    }
+
+    // ---------- Seite 2: ein einzelner Bereich ----------
+    function bereichZeigen(bereich) {
+      const zurueck = bauen("button", "zurueck", "‹ Dashboard");
+      zurueck.onclick = () => { location.hash = ""; };
+      finde("seite").append(zurueck, bauen("h1", "", bereich.name));
+      const abschnitte = bauen("div", "bereich");
+      for (const unterziel of bereich.unterziele) abschnitte.append(abschnitt(unterziel));
+      finde("seite").append(abschnitte);
+    }
+
+    function abschnitt(unterziel) {
+      const kasten = bauen("section", "abschnitt");
+      const { text, anteil, rest } = stand(unterziel);
+      kasten.append(bauen("h2", "", unterziel.name));
+      kasten.append(bauen("p", unterziel.art === "liste" ? "leise" : "gross", text));
+      if (anteil !== null) kasten.append(balken(anteil));
+      if (rest) kasten.append(bauen("span", "rest", rest));
+      if (unterziel.art === "gesamt") {
+        kasten.append(bauen("p", "leise", "Rechnet sich von selbst, sobald beide Werte für ein Jahr eingetragen sind."));
+        return kasten;
+      }
+      kasten.append(formular(unterziel));
+      if (!["liste", "immobilie"].includes(unterziel.art)) kasten.append(zielFormular(unterziel));
+      if (["zaehler", "summe", "immobilie"].includes(unterziel.art) && eintraegeVon(unterziel.id).length) kasten.append(jahresTabelle(unterziel));
+
+      // Listen von oben nach unten, alles andere mit dem neuesten Eintrag zuerst
+      const liste = bauen("div", "liste");
+      const eintraege = [...eintraegeVon(unterziel.id)];
+      if (unterziel.art !== "liste") eintraege.reverse();
+      for (const eintrag of eintraege) liste.append(zeileBauen(unterziel, eintrag));
+      kasten.append(liste);
+      return kasten;
+    }
+
+    // Ein Eingabefeld mit Beschriftung
+    function feld(name, art = "text", wert = "") {
+      const beschriftung = bauen("label", "feld", name);
+      const eingabe = bauen("input");
+      eingabe.type = art;
+      eingabe.value = wert;
+      eingabe.maxLength = 200;
+      beschriftung.append(eingabe);
+      return { beschriftung, eingabe };
+    }
+
+    // Ein Auswahlfeld mit Beschriftung
+    function auswahl(name, optionen) {
+      const beschriftung = bauen("label", "feld", name);
+      const eingabe = bauen("select");
+      for (const option of optionen) eingabe.add(new Option(option));
+      beschriftung.append(eingabe);
+      return { beschriftung, eingabe };
+    }
+
+    // Formular, um etwas Neues einzutragen
+    function formular(unterziel) {
+      const form = bauen("form");
+      const knopf = bauen("button", "haupt", "Eintragen");
+      const datum = feld("Datum", "date", heute());
+      datum.eingabe.max = heute();
+      datum.eingabe.required = true;
+
+      const beschriftungen = {
+        liste: "Was genau willst du erreichen?",
+        zaehler: "Notiz (freiwillig)",
+        messwert: (unterziel.jaehrlich ? "Bestand zu Jahresbeginn in " : "Neuer Wert in ") + unterziel.einheit,
+        summe: "Betrag in " + unterziel.einheit,
+        immobilie: "Betrag in " + unterziel.einheit,
+      };
+      const mitBetrag = ["messwert", "summe", "immobilie"].includes(unterziel.art);
+      const typen = unterziel.art === "immobilie" ? ["Mieteinnahme", "Kosten"] : unterziel.typen;
+      const typ = typen && auswahl("Art", typen);
+      const notiz = feld("Notiz (freiwillig)");
+      const jahr = feld("Jahr", "number", jahresende().slice(0, 4));
+      jahr.eingabe.min = 2000;
+      jahr.eingabe.max = 2100;
+      jahr.eingabe.required = true;
+      const inhalt = feld(beschriftungen[unterziel.art]);
+      inhalt.eingabe.required = unterziel.art !== "zaehler";
+      if (mitBetrag) inhalt.eingabe.inputMode = "decimal";
+
+      if (typ) form.append(typ.beschriftung);
+      form.append(inhalt.beschriftung);
+      if (unterziel.art === "summe" || unterziel.art === "immobilie") form.append(notiz.beschriftung);
+      const zahl = feld("Zielzahl (freiwillig)");
+      const einheit = feld("Einheit, z. B. Stunden");
+      const frist = feld("Bis wann?", "date", jahresende());
+      if (unterziel.art === "liste") {
+        zahl.eingabe.inputMode = "decimal";
+        frist.eingabe.required = true;
+        const zwei = bauen("div", "zwei");
+        zwei.append(zahl.beschriftung, einheit.beschriftung);
+        form.append(zwei, frist.beschriftung, bauen("p", "leise", "Kurzer Check: Ist es machbar und dir wirklich wichtig?"));
+      } else {
+        form.append(unterziel.jaehrlich ? jahr.beschriftung : datum.beschriftung);
+      }
+      form.append(knopf);
+
+      form.onsubmit = (ereignis) => {
+        ereignis.preventDefault();   // verhindert, dass die Seite neu lädt
+        const text = inhalt.eingabe.value.trim();
+        let neu;
+        if (unterziel.art === "liste") {
+          if (!text) return;
+          neu = { text, fertig: false, seit: heute(), bis: frist.eingabe.value };
+          if (zahl.eingabe.value.trim()) {
+            neu.ziel = alsZahl(zahl.eingabe.value);
+            neu.stand = 0;
+            neu.einheit = einheit.eingabe.value.trim();
+            if (!(neu.ziel > 0)) { alert("Bitte gib als Zielzahl eine Zahl größer als 0 ein."); return; }
+          }
+        } else if (unterziel.art === "zaehler") {
+          neu = { datum: datum.eingabe.value, text };
+        } else {
+          const wert = alsZahl(text);
+          if (Number.isNaN(wert)) { alert("Bitte gib eine Zahl ein, zum Beispiel 72,5."); return; }
+          neu = { datum: unterziel.jaehrlich ? jahr.eingabe.value + "-01-01" : datum.eingabe.value, wert };
+          if (notiz.eingabe.value.trim()) neu.text = notiz.eingabe.value.trim();
+        }
+        if (typ) neu.typ = typ.eingabe.value;
+        // Pro Jahr gibt es nur einen Bestand: ein neuer Wert ersetzt den alten
+        if (unterziel.jaehrlich) daten.eintraege[unterziel.id] = eintraegeVon(unterziel.id).filter((e) => e.datum !== neu.datum);
+        const liste = (daten.eintraege[unterziel.id] ||= []);
+        liste.push(neu);
+        if (unterziel.art !== "liste") liste.sort((a, b) => a.datum.localeCompare(b.datum));
+        melden(["zaehler", "summe"].includes(unterziel.art) ? zufall(LOB_EINTRAG) : "Gespeichert.");
+        speichern();
+      };
+      return form;
+    }
+
+    // Formular für das Jahresziel oder den Zielwert
+    function zielFormular(unterziel) {
+      const form = bauen("form");
+      const ziel = daten.zielwerte[unterziel.id];
+      const name = unterziel.art === "zaehler" ? "Mein Ziel (Anzahl)" : "Mein Ziel in " + unterziel.einheit;
+      const wert = feld(name, "text", ziel ? alsText(ziel) : "");
+      wert.eingabe.inputMode = "decimal";
+      const frist = feld("Bis wann?", "date", fristVon(unterziel.id));
+      frist.eingabe.required = true;
+      const zwei = bauen("div", "zwei");
+      zwei.append(wert.beschriftung, frist.beschriftung);
+      form.append(zwei, bauen("button", "", "Ziel speichern"));
+      form.onsubmit = (ereignis) => {
+        ereignis.preventDefault();
+        const text = wert.eingabe.value.trim();
+        const zahl = alsZahl(text);
+        if (!text) delete daten.zielwerte[unterziel.id];   // leeres Feld = Ziel entfernen
+        else if (zahl > 0) daten.zielwerte[unterziel.id] = zahl;
+        else { alert("Bitte gib eine Zahl größer als 0 ein."); return; }
+        if (text) daten.fristen[unterziel.id] = frist.eingabe.value;
+        else delete daten.fristen[unterziel.id];
+        melden(text ? "Ziel gesetzt. Du schaffst das!" : "Ziel entfernt.");
+        speichern();
+      };
+      return form;
+    }
+
+    // Eine Zeile in der Liste, mit Löschen-Knopf
+    function zeileBauen(unterziel, eintrag) {
+      const zeile = bauen("div", eintrag.fertig ? "zeile fertig" : "zeile");
+      let name = eintrag.text;
+
+      if (unterziel.art === "liste") {
+        const label = bauen("label");
+        const haken = bauen("input");
+        haken.type = "checkbox";
+        haken.checked = Boolean(eintrag.fertig);
+        haken.onchange = () => {
+          eintrag.fertig = haken.checked;
+          if (haken.checked) melden(zufall(LOB_ZIEL));
+          if (haken.checked && eintrag.ziel) eintrag.stand = eintrag.ziel;
+          speichern();
+        };
+        label.append(haken, bauen("span", "", eintrag.text));
+        const info = bauen("div", "info");
+        info.append(label);
+        const { rest, anteil } = zielStand(eintrag);
+        if (eintrag.ziel) info.append(standFeld(eintrag));
+        if (anteil !== null) info.append(balken(anteil));
+        if (rest) info.append(bauen("span", "rest", rest));
+        zeile.append(info);
+      } else {
+        const inhalt = [eintrag.typ, eintrag.wert === undefined ? "" : alsText(eintrag.wert, unterziel.einheit), eintrag.text].filter(Boolean).join(" · ");
+        name = (unterziel.jaehrlich ? "Anfang " + jahrVon(eintrag) : schoen(eintrag.datum)) + (inhalt ? ": " + inhalt : "");
+        zeile.append(bauen("span", "", name));
+      }
+
+      const loeschen = bauen("button", "loeschen", "×");
+      loeschen.setAttribute("aria-label", "Löschen: " + name);
+      loeschen.onclick = () => {
+        if (!confirm("Diesen Eintrag löschen?")) return;
+        daten.eintraege[unterziel.id] = eintraegeVon(unterziel.id).filter((e) => e !== eintrag);
+        speichern();
+      };
+      zeile.append(loeschen);
+      return zeile;
+    }
+
+    // Feld, um den Stand eines messbaren Ziels zu ändern
+    function standFeld(eintrag) {
+      const reihe = bauen("label", "stand");
+      const eingabe = bauen("input");
+      eingabe.inputMode = "decimal";
+      eingabe.value = alsText(eintrag.stand);
+      eingabe.setAttribute("aria-label", "Aktueller Stand: " + eintrag.text);
+      eingabe.onchange = () => {
+        const zahl = alsZahl(eingabe.value);
+        if (Number.isNaN(zahl)) { alert("Bitte gib eine Zahl ein, zum Beispiel 12,5."); eingabe.value = alsText(eintrag.stand); return; }
+        const mehr = zahl > eintrag.stand;
+        eintrag.stand = zahl;
+        eintrag.fertig = zahl >= eintrag.ziel;
+        melden(eintrag.fertig ? zufall(LOB_ZIEL) : mehr ? zufall(LOB_EINTRAG) : "Gespeichert.");
+        speichern();
+      };
+      reihe.append(eingabe, bauen("span", "", "von " + alsText(eintrag.ziel, eintrag.einheit)));
+      return reihe;
+    }
+
+    // ---------- Sicherung ----------
+    function herunterladen() {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" }));
+      link.download = "my-life-sicherung.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    }
+
+    finde("datei").onchange = async () => {
+      const datei = finde("datei").files[0];
+      if (!datei) return;
+      try {
+        const neu = pruefen(JSON.parse(await datei.text()));
+        if (!neu) throw new Error("falsches Format");
+        if (confirm("Aktuelle Ziele durch die Sicherung ersetzen?")) {
+          daten = neu;
+          melden("Sicherung geladen.");
+          speichern();
+        }
+      } catch (fehler) {
+        finde("meldung").textContent = "Diese Datei ist keine gültige Sicherung.";
+      }
+      finde("datei").value = "";
+    };
+
+    // ---------- Start ----------
+    // Der Teil nach dem # in der Adresse sagt, welche Seite offen ist.
+    // So funktioniert auch die Zurück-Taste des Handys.
+    function zeichnen() {
+      finde("seite").replaceChildren();   // alte Anzeige leeren
+      const offen = BEREICHE.find((bereich) => "#" + bereich.id === location.hash);
+      if (location.hash === "#checkin") checkinSeite();
+      else if (offen) bereichZeigen(offen);
+      else dashboard();
+    }
+    window.onhashchange = () => {
+      finde("meldung").textContent = "";
+      zeichnen();
+      scrollTo(0, 0);
+    };
+
+    // Auch wenn du vom Startbildschirm zur App zurückkehrst, gibt es ein neues Zitat
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || location.hash) return;
+      naechsterSpruch();
+      zeichnen();
+    });
+    naechsterSpruch();
+
+    try {
+      const gespeichert = localStorage.getItem(SPEICHERNAME);
+      if (gespeichert) {
+        const geladen = pruefen(JSON.parse(gespeichert));
+        if (!geladen) throw new Error("unbekanntes Format");
+        daten = geladen;
+      }
+    } catch (fehler) {
+      finde("meldung").textContent = "Gespeicherte Ziele konnten nicht gelesen werden.";
+    }
+    zeichnen();
+  </script>
+</body>
+</html>
