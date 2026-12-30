@@ -179,9 +179,8 @@
         { id: "dividenden", name: "Dividenden", icon: "coins", art: "summe", einheit: "€" },
         { id: "investitionen", name: "Investitionen", icon: "piggy-bank", art: "summe", einheit: "€", plan: true },
       ]},
-      { id: "immobilien", name: "Immobilien", icon: "house", info: "Algarrobo und Cali", unterziele: [
-        { id: "algarrobo-geld", name: "Wohnung Algarrobo", icon: "palmtree", art: "immobilie", einheit: "€" },
-        { id: "cali-geld", name: "Wohnung Cali", icon: "building-2", art: "immobilie", einheit: "€" },
+      { id: "immobilien", name: "Immobilien", icon: "house", info: "Projekte, Miete, Kosten", unterziele: [
+        { id: "projekte", name: "Projekte", icon: "building-2", art: "immobilie", einheit: "€" },
       ]},
       { id: "beruf", name: "Beruf und Träume", icon: "flag", info: "Einnahmen und Herzensziele", unterziele: [
         { id: "nebengewerbe", name: "Einnahmen Nebengewerbe", icon: "briefcase", art: "summe", einheit: "€", plan: true },
@@ -248,7 +247,7 @@
         if (!Array.isArray(liste) || !liste.every((e) => e && typeof e === "object")) return null;
         // Einträge aus älteren Versionen an ihren neuen Platz bringen
         const umzug = { englisch: "lerneinheiten", franzoesisch: "lerneinheiten", spanisch: "lerneinheiten", zeit: "essen",
-          algarrobo: "frueher-ziele", cali: "frueher-ziele", "geld-ziele": "frueher-ziele", "beziehung-ziele": "frueher-ziele" };
+          "geld-ziele": "frueher-ziele", "beziehung-ziele": "frueher-ziele" };
         (neu.eintraege[umzug[id] || id] ||= []).push(...liste);
       }
       if (neu.eintraege.checkin) {   // nur vollständige Check-ins übernehmen
@@ -780,7 +779,9 @@
       teile.push(el("section", { class: "karte" }, el("div", { class: "kopfzeile" }, ring(u.icon, s.anteil, "gross"), el("div", {}, el("p", { class: "gross-wert" }, leer ? "Leg los" : s.text), el("p", { class: "leise" }, s.rest || (u.art === "gesamt" ? "Rechnet sich von selbst, sobald Cash und Depot für ein Jahr eingetragen sind." : leer ? "Dein erster Eintrag ist der wichtigste." : "")))), aktionen));
       const bild = diagramm(u);
       if (bild) teile.push(el("section", { class: "karte" + (liste.length ? " halb" : "") }, titel(u.jaehrlich || u.art === "gesamt" || u.art === "immobilie" ? "Jahr für Jahr" : u.art === "messwert" ? "Dein Verlauf" : "Letzte 12 Monate"), bild, ["zaehler", "summe"].includes(u.art) ? el("div", { style: "margin-top:14px" }, jahresTabelle(u)) : null));
-      if (u.art === "liste" ? liste.length : liste.length) teile.push(el("section", { class: "karte" + (bild ? " halb" : "") }, titel(u.art === "liste" ? "Meine Ziele" : "Einträge"), el("div", { class: "zeilen" }, u.art === "liste" ? liste.map((e) => zielZeile(u, e)) : [...liste].reverse().slice(0, 40).map((e) => eintragZeile(u, e)))));
+      const projekte = u.art === "immobilie" ? [...new Set(liste.map((e) => e.text).filter(Boolean))].sort() : [];
+      if (projekte.length) teile.push(el("section", { class: "karte halb" }, titel("Nach Projekt"), einnahmenKosten([...projekte.map((name) => [name, liste.filter((e) => e.text === name)]), ...(liste.some((e) => !e.text) ? [["Ohne Projekt", liste.filter((e) => !e.text)]] : [])])));
+      if (liste.length) teile.push(el("section", { class: "karte" + (bild ? " halb" : "") }, titel(u.art === "liste" ? "Meine Ziele" : "Einträge"), el("div", { class: "zeilen" }, u.art === "liste" ? liste.map((e) => zielZeile(u, e)) : [...liste].reverse().slice(0, 40).map((e) => eintragZeile(u, e)))));
       return teile;
     }
     const loeschen = (u, e, name) => el("button", { class: "weg", "aria-label": "Löschen: " + name, onclick: async () => { if (await fragen("„" + name + "“ löschen?", "Löschen")) { daten.eintraege[u.id] = eintraegeVon(u.id).filter((x) => JSON.stringify(x) !== JSON.stringify(e) || (e = null)); speichern(); } } }, icon("trash-2"));
@@ -805,13 +806,15 @@
       }
       if (!liste.length || u.art === "liste") return null;
       if (u.art === "messwert") return liste.length < 2 ? el("p", { class: "leise" }, "Ab dem zweiten Wert siehst du hier deine Kurve.") : kurve(liste, daten.zielwerte[u.id], u.einheit);
-      if (u.art === "immobilie") return el("div", {}, [...new Set(liste.map(jahrVon))].sort().reverse().map((j) => {
-        const { ein, aus } = mieteUndKosten(liste.filter((e) => jahrVon(e) === j)), m = Math.max(ein, aus) || 1, balken = (w, k) => el("i", { class: k, style: `width:${Math.max(1, w / m * 100)}%` });
-        return el("div", { class: "paar" }, el("b", {}, j), el("span"), el("b", {}, mitVorzeichen(Math.round((ein - aus) * 100) / 100, "€")), el("span", {}, "Miete"), balken(ein, ""), el("span", {}, alsText(ein, "€")), el("span", {}, "Kosten"), balken(aus, "aus"), el("span", {}, alsText(aus, "€")));
-      }));
+      if (u.art === "immobilie") return einnahmenKosten([...new Set(liste.map(jahrVon))].sort().reverse().map((j) => [j, liste.filter((e) => jahrVon(e) === j)]));
       const monate = Array.from({ length: 12 }, (_, n) => { const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - 11 + n); return alsDatum(t).slice(0, 7); });
       return saeulen(monate.map((m) => { const da = liste.filter((e) => e.datum.startsWith(m)); return ["JFMAMJJASOND"[m.slice(5) - 1], u.art === "summe" ? summeVon(da) : da.length]; }), (w) => u.art === "summe" ? kurz(w) : String(w));
     }
+    // Balken für Einnahmen und Kosten, je Jahr oder je Projekt
+    const einnahmenKosten = (gruppen) => el("div", {}, gruppen.map(([name, teil]) => {
+      const { ein, aus } = mieteUndKosten(teil), m = Math.max(ein, aus) || 1, balken = (w, k) => el("i", { class: k, style: `width:${Math.max(1, w / m * 100)}%` });
+      return el("div", { class: "paar" }, el("b", { style: "grid-column:1/3" }, name), el("b", {}, mitVorzeichen(Math.round((ein - aus) * 100) / 100, "€")), el("span", {}, "Miete"), balken(ein, ""), el("span", {}, alsText(ein, "€")), el("span", {}, "Kosten"), balken(aus, "aus"), el("span", {}, alsText(aus, "€")));
+    }));
     const kurz = (w) => verborgen ? "•••" : w >= 1e6 ? (w / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 2 }) + " Mio" : w >= 1000 ? (w / 1000).toLocaleString("de-DE", { maximumFractionDigits: w < 10000 ? 1 : 0 }) + "k" : Math.round(w).toLocaleString("de-DE");
     function saeulen(werte, text) {
       const hoch = Math.max(...werte.map(([, w]) => w)) || 1;
@@ -842,7 +845,8 @@
       if (u.art === "liste") return neuesZielBlatt(u);
       const typen = u.art === "immobilie" ? ["Mieteinnahme", "Kosten"] : u.typen, [typFeld, typ] = typen ? wahl(typen) : [null, () => undefined];
       const mitWert = u.art !== "zaehler", [wertL, wert] = feld(u.jaehrlich ? "Bestand zu Jahresbeginn in €" : (u.art === "messwert" ? "Wert in " : "Betrag in ") + u.einheit, { ...kommazahl, required: true });
-      const [datumL, datum] = feld("Datum", { type: "date", value: heute(), max: heute(), required: true }), [jahrL, jahr] = feld("Jahr", { type: "number", min: 2000, max: 2100, value: jahresende().slice(0, 4), required: true }), [textL, text] = feld("Notiz (freiwillig)");
+      const [datumL, datum] = feld("Datum", { type: "date", value: heute(), max: heute(), required: true }), [jahrL, jahr] = feld("Jahr", { type: "number", min: 2000, max: 2100, value: jahresende().slice(0, 4), required: true }), [textL, text] = feld(u.art === "immobilie" ? "Projekt (freiwillig)" : "Notiz (freiwillig)", u.art === "immobilie" ? { list: "projektnamen" } : {});
+      if (u.art === "immobilie") textL.append(el("datalist", { id: "projektnamen" }, [...new Set(eintraegeVon(u.id).map((e) => e.text).filter(Boolean))].map((name) => el("option", { value: name }))));
       const d = blatt(u.name, el("form", { onsubmit: (e) => {
         e.preventDefault();
         const neu = { datum: u.jaehrlich ? jahr.value + "-01-01" : datum.value };
